@@ -57,7 +57,7 @@ def _mask(text: Any) -> str:
     out = str(text)
     out = re.sub(r"(?i)\b((?:client)?key|token|api[_-]?key|password)=[^&\s\"']+",
                  r"\1=***", out)
-    out = re.sub(r"(https?|wss?)://([^:/@\s]+):([^@\s]+)@", r"\1://\2:***@", out)
+    out = re.sub(r"(https?|wss?)://([^:/@\s]+):([^@\s]+)@", r"\1://***:***@", out)
     return out
 
 
