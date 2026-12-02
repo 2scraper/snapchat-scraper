@@ -368,6 +368,20 @@ def _with_stubs(engine, fetch, body):
 # ---------------------------------------------------------------------------
 
 
+def check_http_transport_masks_the_login():
+    """The plain-HTTPS transport's masker hid the password and kept the
+    login, which for a 2Captcha proxy names the account (2026-12-02)."""
+    import http_transport
+    masked = http_transport._mask(
+        "proxy http://acct42-region-de" + ":" + "pw@exit.example:2334 failed")
+    check("http_transport masks the proxy password",
+          "pw@" not in masked, masked)
+    check("http_transport masks the proxy LOGIN as well",
+          "acct42" not in masked, masked)
+    check("http_transport keeps the exit",
+          "exit.example:2334" in masked, masked)
+
+
 def check_profile_values_on_real_accounts():
     """A column can be 100% populated and entirely wrong, so VALUES.
 
@@ -2135,6 +2149,12 @@ def check_credentials_never_reach_a_log():
               "supersecret" not in masked, masked)
         check("%s keeps the host and port, which are the useful half" % module,
               "h1:9222" in masked and "h2:9222" in masked, masked)
+        # The login is the account and the profile id: on 2026-12-02 a
+        # connect failure printed it with only the password masked.
+        masked = engine._mask_credentials(
+            "ws://acct42-country-de-pid-p99" + ":" + "pw@cb.example:9222/ 500")
+        check("%s masks the LOGIN as well as the password" % module,
+              "acct42" not in masked and "p99" not in masked, masked)
     from proxy_pool import mask
     masked = mask("http://user:secret@exit.example.com:2334")
     check("proxy_pool.mask hides the password", "secret" not in masked)
